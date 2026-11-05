@@ -364,12 +364,30 @@ class GuMaxDDTemplate extends BaseTemplate {
 <?php
 	}
 
+	/**
+	 * Backwards compatibility method to get personal tools the "classic" way that doesn't trigger
+	 * deprecation warnings (T422975).
+	 *
+	 * @return array
+	 */
+	private function getPersonalToolsClassic() {
+		$cNav = $this->get( 'content_navigation' );
+		$personalTools = array_merge(
+			$cNav['user-interface-preferences'],
+			$cNav['user-page'],
+			$cNav['notifications'],
+			$cNav['user-menu']
+		);
+
+		return $this->getSkin()->getPersonalToolsForMakeListItem( $personalTools );
+	}
+
 	/*************************************************************************************************/
 	function personalLoginBox() {
 ?>
 	<!--li><a href="#"><?php //$this->msg('personaltools') ?>My Accounts</a-->
 		<ul>
-<?php 		foreach ( $this->getPersonalTools() as $key => $item ) {
+<?php 		foreach ( $this->getPersonalToolsClassic() as $key => $item ) {
 				// Unset Echo icons' text so that it doesn't "bleed" into the icons
 				// @todo FIXME: there _has_ to be a way to do this via CSS... --ashley, 24 October 2020
 				// Answer: it's called "text-indent: -9999px;", as per /extensions/Echo/modules/nojs/mw.echo.badge.less
@@ -390,13 +408,32 @@ class GuMaxDDTemplate extends BaseTemplate {
 <?php
 	}
 
+	/**
+	 * Backwards compatibility method to get content actions the "classic" way that doesn't trigger
+	 * deprecation warnings (T423303).
+	 *
+	 * @return array
+	 */
+	private function getContentActionsClassic() {
+		$cNav = $this->get( 'content_navigation' );
+		$contentActions = [];
+		$menus = $this->getSkin()->getOptions()['menus'];
+		$contentActionMenus = array_diff( $menus, [
+			'user-menu', 'notifications', 'user-interface-preferences', 'user-page'
+		] );
+		foreach ( $contentActionMenus as $key ) {
+			$contentActions = array_merge( $contentActions, $cNav[$key] );
+		}
+		return $contentActions;
+	}
+
 	/*************************************************************************************************/
 	function contentActionBox( $menu = false ) {
 		if ( !$menu ) {
 			echo '<ul>';
 		}
 
-		foreach ( $this->data['content_actions'] as $key => $tab ) {
+		foreach ( $this->getContentActionsClassic() as $key => $tab ) {
 			echo $this->makeListItem( $key, $tab );
 		}
 
