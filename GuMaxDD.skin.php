@@ -32,6 +32,8 @@ if ( !defined( 'MEDIAWIKI' ) ) {
 
 use MediaWiki\Html\Html;
 use MediaWiki\Linker\Linker;
+use MediaWiki\Parser\Sanitizer;
+use MediaWiki\SpecialPage\SpecialPage;
 
 /**
  * @ingroup Skins
